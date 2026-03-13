@@ -9,6 +9,8 @@
 # Test output
 *.test
 *.out
+*.csv
+*.json
 
 # Go workspace
 go.sum
