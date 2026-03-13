@@ -106,6 +106,31 @@ func ParseFile(path string) ([]*LogEntry, error) {
 	return ParseReader(reader)
 }
 
+// ParseFiles reads and parses log entries from multiple files, merging results.
+// Stdin ("-" or "") is included at most once even if listed multiple times.
+func ParseFiles(paths []string) ([]*LogEntry, error) {
+	var all []*LogEntry
+	stdinRead := false
+
+	for _, path := range paths {
+		isStdin := path == "" || path == "-"
+		if isStdin {
+			if stdinRead {
+				continue
+			}
+			stdinRead = true
+		}
+
+		entries, err := ParseFile(path)
+		if err != nil {
+			return nil, err
+		}
+		all = append(all, entries...)
+	}
+
+	return all, nil
+}
+
 // ParseReader reads and parses all log entries from an io.Reader.
 func ParseReader(r io.Reader) ([]*LogEntry, error) {
 	var entries []*LogEntry
